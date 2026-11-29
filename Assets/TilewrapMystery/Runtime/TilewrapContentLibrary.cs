@@ -72,8 +72,9 @@ namespace Chichingo.TilewrapMystery
     public sealed class TilewrapContentLibrary : ScriptableObject
     {
         public TextAsset contentJson, campaignJson, presentationJson;
-        private ContentData content;
-        private CampaignData campaign;
+        // NonSerialized: the domain-reload backup would otherwise keep a stale parse across reloads.
+        [NonSerialized] private ContentData content;
+        [NonSerialized] private CampaignData campaign;
         public void ResetCaches() { content=null;campaign=null; }
         public ContentData Content { get { return content ?? (content = JsonUtility.FromJson<ContentData>(contentJson.text)); } }
         public CampaignData Campaign { get { return campaign ?? (campaign = JsonUtility.FromJson<CampaignData>(campaignJson.text)); } }

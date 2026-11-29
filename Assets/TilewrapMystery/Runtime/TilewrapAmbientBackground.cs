@@ -23,9 +23,15 @@ namespace Chichingo.TilewrapMystery
             design = new GameObject("Background design", typeof(RectTransform)).GetComponent<RectTransform>();
             design.SetParent(transform, false); design.anchorMin = design.anchorMax = design.pivot = new Vector2(.5f,.5f);
             design.sizeDelta = new Vector2(1080,1920);
-            baseImage = MakeImage(data.baseSprite, new float[]{0,0,1080,1920}, 1);
-            layers = new RectTransform[data.layers.Length]; images = new Image[data.layers.Length];
-            for (int i=0;i<layers.Length;i++) { images[i]=MakeImage(data.layers[i].sprite,data.layers[i].rect,data.layers[i].opacity); layers[i]=images[i].rectTransform; }
+            try {
+                baseImage = MakeImage(data.baseSprite, new float[]{0,0,1080,1920}, 1);
+                layers = new RectTransform[data.layers.Length]; images = new Image[data.layers.Length];
+                for (int i=0;i<layers.Length;i++) { images[i]=MakeImage(data.layers[i].sprite,data.layers[i].rect,data.layers[i].opacity); layers[i]=images[i].rectTransform; }
+            } catch {
+                // Never leave a half-built design behind: Update would throw every frame.
+                Destroy(design.gameObject); design = null; baseImage = null; layers = null; images = null; data = null;
+                throw;
+            }
             Resize(); SetMotionEnabled(motionEnabled);
         }
         Image MakeImage(string key, float[] rect, float opacity)
